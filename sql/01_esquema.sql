@@ -21,49 +21,13 @@
 USE master;
 GO
 SET NOCOUNT ON;
-GO
-
-PRINT N'Preparando carpeta física para la base de datos...';
-GO
-
-DECLARE @RutaBase NVARCHAR(260) = N'C:\BD_MantenimientoPreventivoCorrectivo';
-DECLARE @Comando NVARCHAR(4000) = N'IF NOT EXIST "' + @RutaBase + N'" MKDIR "' + @RutaBase + N'"';
-DECLARE @ShowAdvancedOriginal INT;
-DECLARE @XpCmdShellOriginal INT;
-
-SELECT @ShowAdvancedOriginal = CAST(value_in_use AS INT)
-FROM sys.configurations
-WHERE name = 'show advanced options';
-
-SELECT @XpCmdShellOriginal = CAST(value_in_use AS INT)
-FROM sys.configurations
-WHERE name = 'xp_cmdshell';
-
-IF @ShowAdvancedOriginal = 0
-BEGIN
-    EXEC sp_configure 'show advanced options', 1;
-    RECONFIGURE;
-END;
-
-IF @XpCmdShellOriginal = 0
-BEGIN
-    EXEC sp_configure 'xp_cmdshell', 1;
-    RECONFIGURE;
-END;
-
-EXEC xp_cmdshell @Comando, NO_OUTPUT;
-
-IF @XpCmdShellOriginal = 0
-BEGIN
-    EXEC sp_configure 'xp_cmdshell', 0;
-    RECONFIGURE;
-END;
-
-IF @ShowAdvancedOriginal = 0
-BEGIN
-    EXEC sp_configure 'show advanced options', 0;
-    RECONFIGURE;
-END;
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
 GO
 
 PRINT N'Creando base de datos si no existe...';
@@ -71,27 +35,8 @@ GO
 
 IF DB_ID(N'BD_MantenimientoPreventivoCorrectivo') IS NULL
 BEGIN
-    CREATE DATABASE BD_MantenimientoPreventivoCorrectivo
-    ON PRIMARY
-    (
-        NAME = N'BD_MantenimientoPreventivoCorrectivo_Data',
-        FILENAME = N'C:\BD_MantenimientoPreventivoCorrectivo\BD_MantenimientoPreventivoCorrectivo.mdf',
-        SIZE = 64MB,
-        MAXSIZE = 1024MB,
-        FILEGROWTH = 32MB
-    )
-    LOG ON
-    (
-        NAME = N'BD_MantenimientoPreventivoCorrectivo_Log',
-        FILENAME = N'C:\BD_MantenimientoPreventivoCorrectivo\BD_MantenimientoPreventivoCorrectivo.ldf',
-        SIZE = 32MB,
-        MAXSIZE = 512MB,
-        FILEGROWTH = 16MB
-    );
+    CREATE DATABASE BD_MantenimientoPreventivoCorrectivo;
 END;
-GO
-
-ALTER DATABASE BD_MantenimientoPreventivoCorrectivo SET RECOVERY SIMPLE;
 GO
 
 USE BD_MantenimientoPreventivoCorrectivo;
